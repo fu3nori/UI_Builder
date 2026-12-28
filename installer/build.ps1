@@ -1,4 +1,4 @@
-# Builds dist\UI_Builder.exe and dist\UI_Builder_Setup.exe (requires NSIS 3)
+# Builds dist\UI_Builder.exe and dist\UI_Builder_Setup_<version>.exe (requires NSIS 3)
 # Usage: powershell -ExecutionPolicy Bypass -File installer\build.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -15,4 +15,4 @@ try {
     & $nsis /V2 /WX "/DVERSION=$version" installer\setup.nsi
     if ($LASTEXITCODE) { throw 'makensis failed' }
 } finally { Pop-Location }
-Get-Item "$root\dist\UI_Builder.exe", "$root\dist\UI_Builder_Setup.exe" | Select-Object Name, Length
+Get-Item "$root\dist\UI_Builder.exe", "$root\dist\UI_Builder_Setup_$version.exe" | Select-Object Name, Length

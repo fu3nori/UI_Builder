@@ -1,4 +1,4 @@
-# src/icon.png -> src/icon.ico (multi-size) and src/icon_256.png
+# src/icon.png -> src/icon.ico (multi-size), src/icon_256.png, installer/welcome.bmp
 # Usage: powershell -ExecutionPolicy Bypass -File tools\make_icon.ps1
 $ErrorActionPreference = 'Stop'
 Add-Type -ReferencedAssemblies System.Drawing @'
@@ -44,6 +44,18 @@ public static class IconMaker {
         }
         return m.ToArray();
     }
+    // Left-hand picture of the installer's welcome page (24-bit BMP, 2x of 164x314).
+    public static void Welcome(string png, string bmp) {
+        using (var icon = new Bitmap(png)) using (var b = new Bitmap(328, 628, PixelFormat.Format24bppRgb))
+        using (var g = Graphics.FromImage(b)) {
+            var all = new Rectangle(0, 0, b.Width, b.Height);
+            using (var br = new System.Drawing.Drawing2D.LinearGradientBrush(all, Color.FromArgb(219, 234, 254), Color.FromArgb(96, 150, 245), 90f))
+                g.FillRectangle(br, all);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(icon, 24, 174, 280, 280);
+            b.Save(bmp, ImageFormat.Bmp);
+        }
+    }
     public static void Run(string src, string ico, string png) {
         using (var b = new Bitmap(src)) {
             w = b.Width; h = b.Height; q = new byte[w * h * 4];
@@ -75,4 +87,5 @@ public static class IconMaker {
 '@
 $src = Join-Path (Split-Path $PSScriptRoot) 'src'
 [IconMaker]::Run("$src\icon.png", "$src\icon.ico", "$src\icon_256.png")
+[IconMaker]::Welcome("$src\icon_256.png", (Join-Path (Split-Path $PSScriptRoot) 'installer\welcome.bmp'))
 Get-Item "$src\icon.ico", "$src\icon_256.png" | Select-Object Name, Length

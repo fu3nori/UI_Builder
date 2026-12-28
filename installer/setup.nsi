@@ -5,11 +5,12 @@ Unicode true
 !endif
 !define APP "UI Builder"
 !define EXE "UI_Builder.exe"
+!define MENU "$SMPROGRAMS\UI_BUILDER"
 !define PROGID "UIBuilder.Project"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\UIBuilder"
 
 Name "${APP}"
-OutFile "..\dist\UI_Builder_Setup.exe"
+OutFile "..\dist\UI_Builder_Setup_${VERSION}.exe"
 ; 管理者権限なしで、使っているユーザーだけにインストールする
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\UI Builder"
@@ -28,6 +29,8 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "Copyright (c) 2026, fu3nori"
 !include "FileFunc.nsh"
 !define MUI_ICON "..\src\icon.ico"
 !define MUI_UNICON "..\src\icon.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "welcome.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "welcome.bmp"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !insertmacro MUI_PAGE_WELCOME
@@ -65,12 +68,17 @@ Section "Install"
   !insertmacro WAIT_CLOSED
   SetOutPath "$INSTDIR"
   File "..\dist\${EXE}"
+  File "..\readme.txt"
   File "..\LICENSE.txt"
   File "..\THIRD_PARTY_LICENSES.txt"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}"
-  CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
+  CreateDirectory "${MENU}"
+  CreateShortcut "${MENU}\${APP}.lnk" "$INSTDIR\${EXE}"
+  CreateShortcut "${MENU}\readme.lnk" "$INSTDIR\readme.txt"
+  ; 0.1.0 がスタートメニュー直下に作ったショートカットを片付ける
+  Delete "$SMPROGRAMS\${APP}.lnk"
 
   ; .wbb の関連付け
   WriteRegStr HKCU "Software\Classes\${PROGID}" "" "UI Builder プロジェクト"
@@ -101,12 +109,15 @@ Section "Uninstall"
   !insertmacro WAIT_CLOSED
   ; 自分が入れたファイルだけを消す。利用者のファイルがあればフォルダーは残る
   Delete "$INSTDIR\${EXE}"
+  Delete "$INSTDIR\readme.txt"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\THIRD_PARTY_LICENSES.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$DESKTOP\${APP}.lnk"
-  Delete "$SMPROGRAMS\${APP}.lnk"
+  Delete "${MENU}\${APP}.lnk"
+  Delete "${MENU}\readme.lnk"
+  RMDir "${MENU}"
 
   ReadRegStr $0 HKCU "Software\Classes\.wbb" ""
   ${If} $0 == "${PROGID}"
